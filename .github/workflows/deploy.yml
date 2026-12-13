@@ -2,6 +2,7 @@ name: Сборка и выкладка ВиФ на timeofevents.ru
 
 # Каждые 30 минут: свежие новости из RSS-лент -> статический сайт -> FTP на хостинг RU-CENTER.
 # Исходники сайта лежат на хостинге вне публичной папки: /home/tim8036409/vif-site.tar.gz
+# Папку timeofevents.ru/docs/files/ сборка не трогает: туда можно класть свои файлы через файловый менеджер.
 # Пароль FTP хранится в секрете репозитория FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
 on:
   schedule:
@@ -88,7 +89,7 @@ jobs:
         env:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          lftp --env-password -u "$FTP_USER" -e "set ssl:verify-certificate no; set net:max-retries 3; mirror -R --delete --parallel=4 --no-perms out/ $SITE_DIR; quit" "$FTP_HOST"
+          lftp --env-password -u "$FTP_USER" -e "set ssl:verify-certificate no; set net:max-retries 3; mirror -R --delete --parallel=4 --no-perms --exclude-glob files/ out/ $SITE_DIR; quit" "$FTP_HOST"
           echo "Готово: https://timeofevents.ru/"
 
       - name: Расписание не засыпает (GitHub отключает его после 60 дней без активности)
