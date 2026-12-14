@@ -26,7 +26,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Проверка секрета
         env:
@@ -89,7 +89,8 @@ jobs:
         env:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          lftp --env-password -u "$FTP_USER" -e "set ssl:verify-certificate no; set net:max-retries 3; mirror -R --delete --parallel=4 --no-perms --exclude-glob files/ out/ $SITE_DIR; quit" "$FTP_HOST"
+          # 1) сайт и данные (кроме страниц новостей); 2) страницы новостей /n/ — только новые и изменённые
+          lftp --env-password -u "$FTP_USER" -e "set ssl:verify-certificate no; set net:max-retries 3; set net:timeout 30; mirror -R --delete --parallel=8 --no-perms --exclude-glob files/ --exclude-glob n/ out/ $SITE_DIR; mirror -R --delete --parallel=8 --no-perms --ignore-time out/n/ $SITE_DIR/n; quit" "$FTP_HOST"
           echo "Готово: https://timeofevents.ru/"
 
 
